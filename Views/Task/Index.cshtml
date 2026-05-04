@@ -1,0 +1,189 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+}
+
+@*<div class="form form-control">
+        <h2>Index</h2>
+        <div class="input-group">
+            <input type="text" id="title" placeholder="Title" />
+            <input type="text" id="desc" placeholder="Description" />
+        </div>
+        <div>
+            <button id="taskbtn" class="btn btn-primary" onclick="addTask()">Add Task</button>
+        </div>
+        <table class="table table-bordered rounded ">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tasktable"> </tbody>
+        </table>
+    </div>*@
+
+<div class="container mt-5">
+    <!-- Main Card Container -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+            <h2 class="h4 mb-0">Task Manager</h2>
+        </div>
+
+        <div class="card-body p-4">
+            <!-- Input Section using Floating Labels -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-5">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="title" placeholder="Title">
+                        <label for="title">Task Title</label>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="desc" placeholder="Description">
+                        <label for="desc">Description</label>
+                    </div>
+                </div>
+                <input type="hidden" id="hiddenId" />
+                <div class="col-md-2 d-grid">
+                    <button id="taskbtn" class="btn btn-primary btn-lg" onclick="addTask()">
+                        <i class="bi bi-plus-lg"></i> Add
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" style="width: 30%">Title</th>
+                            <th scope="col">Description</th>
+                            <th scope="col" class="text-center" style="width: 15%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasktable">
+                        <!-- Tasks will be added here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        loadTask();
+
+    });
+
+
+    function loadTask() {
+        $.get('/Task/GetTasks', function (data) {
+            let rows = '';
+            data.forEach(task => {
+                rows += `<tr>
+                <td>${task.Title}</td>
+                <td>${task.Description}</td>
+                <td>
+                    <button onclick="deleteTask(${task.Id})">Delete</button>
+                    </td>
+                    <td>
+                        <button onclick="editTask('${task.Id}', '${task.Title}', '${task.Description}')">Edit</button>
+                    </td>
+
+                </tr>`;
+            });
+            $('#tasktable').html(rows);
+        });
+    }
+
+   
+
+    function addTask() {
+        let task = {
+            Title: $("#title").val(),
+            Description: $("#desc").val()
+        };
+
+        $.ajax({
+            url: '/Task/CreateTask',
+            type: 'POST',
+            data: task,
+
+            success: function (response) {
+                alert("Task Added!");
+                loadTask();
+            },
+
+            error: function (error) {
+                alert("Error while adding the task");
+            }
+        });
+    }
+
+    function deleteTask(id) {
+        $.ajax({
+            url: '/Task/TaskDelete',
+            type: 'POST',
+            data: { id: id },
+            success: function () {
+                loadTask();
+            },
+            error: function (err) { }
+        });
+    }
+
+    function editTask(id, title, desc) {
+        $("#title").val(title);
+        $("#desc").val(desc);
+        $("#hiddenId").val(id);
+
+        // ✅ Change button to Update
+        $("#taskbtn").text("Update");
+        $("#taskbtn").attr("onclick", "updateTask()");    
+    }
+
+    function updateTask() {
+        var id = $("#hiddenId").val();
+        var title = $("#title").val();
+        var desc = $("#desc").val();
+
+        $.ajax({
+            url: '/Task/TaskEdit',
+            type: 'POST',
+            data: {
+                id: id,
+                title: title,
+                description: desc
+            },
+            success: function (res) {
+                alert(res.message);
+                loadTask();
+            }
+        });
+    }
+    //function editTask(id, title, desc) {
+    //    var title = $("#title").val();
+    //    var desc = $("#desc").val();
+    //    $.ajax({
+    //        url: '/Task/TaskEdit',
+    //        type: 'POST',
+    //        data: {
+    //            id: id,
+    //            title: title,
+    //            description:desc    },
+    //        success: function (res) {
+    //            alert(res.meesage);
+
+    //            loadTask();
+    //        },
+    //        error: function (err) {
+    //            console.log(err);
+    //        }
+    //    })
+    //}
+
+</script>
